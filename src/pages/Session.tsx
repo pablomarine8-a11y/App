@@ -36,8 +36,8 @@ export default function Session() {
       <p className="section-label">Roteiro de poses</p>
       {roteiro.length === 0 ? (
         <div className="notice">
-          Favoritar poses na <Link to="/galeria" style={{ color: 'var(--gold)' }}>Galeria</Link>{' '}
-          (toque no ♥) monta aqui o roteiro do seu ensaio.
+          Favoritar poses na <Link to="/galeria" style={{ color: 'var(--rose)' }}>Galeria</Link>{' '}
+          (toque no coração) monta aqui o roteiro do seu ensaio.
         </div>
       ) : (
         <div className="card-grid">

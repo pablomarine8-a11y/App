@@ -1,3 +1,5 @@
+import { SparkIcon } from '../components/icons'
+
 interface Props {
   onConfirm: () => void
 }
@@ -5,10 +7,10 @@ interface Props {
 export default function AgeGate({ onConfirm }: Props) {
   return (
     <div className="agegate">
-      <img src="/icons/icon.svg" alt="" className="agegate-logo" />
+      <SparkIcon className="agegate-spark" />
       <h1>Alcova</h1>
       <p className="agegate-tagline">
-        Poses, luz e cenário para fotografia íntima — com criatividade, bom gosto e privacidade.
+        Seu guia para fotos <em>íntimas</em> incríveis.
       </p>
 
       <div className="agegate-box">

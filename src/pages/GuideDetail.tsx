@@ -18,9 +18,7 @@ export default function GuideDetail() {
       <Link to="/guias" className="back-link">
         ‹ Guias
       </Link>
-      <h1 className="page-title">
-        {guide.emoji} {guide.title}
-      </h1>
+      <h1 className="page-title">{guide.title}</h1>
       <p className="page-subtitle">{guide.summary}</p>
 
       {guide.sections.map((section) => (

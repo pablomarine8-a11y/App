@@ -9,6 +9,7 @@ import {
   vaultExists,
   type VaultPhotoRecord,
 } from '../lib/vaultDb'
+import { LockIcon } from '../components/icons'
 
 const PIN_LENGTH = 6
 
@@ -190,8 +191,9 @@ export default function Vault() {
   if (stage === 'locked') {
     return (
       <main className="page" style={{ textAlign: 'center' }}>
-        <h1 className="page-title" style={{ marginTop: 30 }}>
-          🔒 Cofre
+        <LockIcon width={30} height={30} style={{ marginTop: 30, color: 'var(--rose)' }} />
+        <h1 className="page-title" style={{ marginTop: 8 }}>
+          Cofre
         </h1>
         <p className="page-subtitle">Digite seu PIN para abrir.</p>
         {error && <p style={{ color: 'var(--danger)', marginTop: 10, fontSize: '0.85rem' }}>{error}</p>}
@@ -207,7 +209,10 @@ export default function Vault() {
   return (
     <main className="page">
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <h1 className="page-title">🔓 Cofre</h1>
+        <h1 className="page-title" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <LockIcon open width={24} height={24} style={{ color: 'var(--rose)' }} />
+          Cofre
+        </h1>
         <button className="btn btn-ghost" onClick={lock}>
           Trancar
         </button>

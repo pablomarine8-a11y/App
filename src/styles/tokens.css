@@ -1,28 +1,35 @@
 :root {
-  /* Paleta — vinho, preto, dourado */
-  --bg: #120a0e;
-  --bg-raised: #1d1016;
-  --bg-card: #241419;
-  --border: #3a2028;
-  --wine: #7a2540;
-  --wine-strong: #9c2f52;
-  --gold: #d4a95c;
-  --gold-soft: #b8935a;
-  --text: #f2e8e4;
-  --text-dim: #b9a3a5;
-  --text-faint: #8a7378;
-  --danger: #e05a6b;
-  --ok: #7bc48f;
+  /* Paleta — ameixa profunda, rosé e um fio de ouro */
+  --bg: #150b12;
+  --bg-deep: #0e070c;
+  --bg-raised: #1e1119;
+  --bg-card: #231320;
+  --border: #38222f;
+  --border-soft: #2b1a25;
+
+  --rose: #e8a4b8;
+  --rose-strong: #c96d8b;
+  --rose-deep: #8e3d58;
+  --gold: #cfa972;
+  --gold-dim: #a5875f;
+
+  --text: #f6edf0;
+  --text-dim: #c0a8b1;
+  --text-faint: #8d7280;
+  --danger: #e0647a;
+  --ok: #86c69a;
 
   /* Tipografia */
-  --font-display: Georgia, 'Times New Roman', 'Palatino Linotype', serif;
-  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    sans-serif;
+  --font-display: 'Fraunces Variable', Georgia, serif;
+  --font-body: 'Hanken Grotesk Variable', -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* Espaço e forma */
-  --radius: 14px;
-  --radius-sm: 9px;
-  --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
-  --nav-height: 62px;
+  /* Forma */
+  --radius: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 18px 44px rgba(6, 2, 5, 0.55);
+  --nav-height: 64px;
   --page-max: 640px;
+
+  /* Grão de filme (feTurbulence) aplicado por cima de superfícies-chave */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
 }

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { guides } from '../data/guides'
+import { GuideIcon } from '../components/icons'
 
 export default function Guides() {
   return (
@@ -10,7 +11,9 @@ export default function Guides() {
       <div className="card" style={{ marginTop: 18 }}>
         {guides.map((guide) => (
           <Link key={guide.id} to={`/guias/${guide.id}`} className="row-link">
-            <span className="row-icon">{guide.emoji}</span>
+            <span className="row-icon">
+              <GuideIcon id={guide.id} />
+            </span>
             <span className="row-body">
               <span className="row-title">{guide.title}</span>
               <span className="row-desc">{guide.summary}</span>

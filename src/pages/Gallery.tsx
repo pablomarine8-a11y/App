@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { categories, poses, posesByCategory, getCategory } from '../data/poses'
 import { getFavorites, toggleFavorite } from '../lib/prefs'
 import PoseCard from '../components/PoseCard'
+import { HeartIcon } from '../components/icons'
 
 export default function Gallery() {
   const { categoryId } = useParams()
@@ -30,14 +31,15 @@ export default function Gallery() {
             to={`/galeria/${cat.id}`}
             className={`pill${category?.id === cat.id ? ' active' : ''}`}
           >
-            {cat.emoji} {cat.name}
+            {cat.name}
           </Link>
         ))}
         <button
           className={`pill${showFavsOnly ? ' active' : ''}`}
           onClick={() => setShowFavsOnly((v) => !v)}
         >
-          ♥ Favoritas
+          <HeartIcon filled width={13} height={13} style={{ verticalAlign: '-2px', marginRight: 5 }} />
+          Favoritas
         </button>
       </div>
 
