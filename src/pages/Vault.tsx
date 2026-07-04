@@ -13,7 +13,7 @@ import { LockIcon } from '../components/icons'
 
 const PIN_LENGTH = 6
 
-type Stage = 'loading' | 'setup' | 'setup-confirm' | 'locked' | 'unlocked'
+type Stage = 'loading' | 'setup' | 'setup-confirm' | 'locked' | 'unlocked' | 'unavailable'
 
 interface LoadedPhoto {
   record: VaultPhotoRecord
@@ -63,7 +63,9 @@ export default function Vault() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    vaultExists().then((exists) => setStage(exists ? 'locked' : 'setup'))
+    vaultExists()
+      .then((exists) => setStage(exists ? 'locked' : 'setup'))
+      .catch(() => setStage('unavailable'))
   }, [])
 
   const lock = useCallback(() => {
@@ -156,6 +158,22 @@ export default function Vault() {
     URL.revokeObjectURL(photo.url)
     setPhotos((prev) => prev.filter((p) => p.record.id !== photo.record.id))
     setViewing(null)
+  }
+
+  if (stage === 'unavailable') {
+    return (
+      <main className="page">
+        <LockIcon width={30} height={30} style={{ marginTop: 30, color: 'var(--text-faint)' }} />
+        <h1 className="page-title" style={{ marginTop: 8 }}>
+          Cofre indisponível aqui
+        </h1>
+        <p className="page-subtitle">
+          Este navegador (ou esta prévia) bloqueia o armazenamento local que o cofre usa para
+          guardar suas fotos criptografadas. No app instalado ou num navegador comum, ele funciona
+          normalmente.
+        </p>
+      </main>
+    )
   }
 
   if (stage === 'loading') {
