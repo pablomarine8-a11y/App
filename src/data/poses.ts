@@ -74,6 +74,7 @@ export const poses: Pose[] = [
       enquadramento: 'Corpo inteiro ou corte no meio da coxa. Deixe "ar" no lado para onde o olhar aponta.',
       luz: 'Luz natural lateral de janela, de preferência no fim da tarde. Cortina fina difunde e suaviza.',
     },
+    image: 'content/poses/fem-janela.jpg',
   },
   {
     id: 'fem-arco',

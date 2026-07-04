@@ -31,7 +31,9 @@ function hashCode(str: string): number {
 
 export default function PoseImage({ pose, large = false }: { pose: Pose; large?: boolean }) {
   if (pose.image) {
-    return <img src={`/${pose.image}`} alt={pose.title} className="pose-photo" loading="lazy" />
+    // data: cobre a prévia empacotada em arquivo único; caminho normal no app
+    const src = pose.image.startsWith('data:') ? pose.image : `/${pose.image}`
+    return <img src={src} alt={pose.title} className="pose-photo" loading="lazy" />
   }
   const seed = hashCode(pose.id)
   const path = lineArt[pose.categoryId] ?? lineArt.silhuetas
