@@ -3,22 +3,8 @@
   "durationInFrames": 180,
   "comment": "Cue sheet for the Verdi reveal. `frame` is where the stem starts on the 30fps timeline; `gain` is its level in the mix. Both tools/preview_mix.py and src/VerdiReveal.tsx read this file, so the audio timeline has a single source of truth.",
   "cues": [
-    { "id": "bed",     "file": "bed.wav",     "frame": 0,   "gain": 1.00, "note": "the oven and the room, under everything" },
-    { "id": "sprout",  "file": "sprout.wav",  "frame": 5,   "gain": 0.79, "note": "the bag opens, flour goes down" },
-    { "id": "rise",    "file": "rise.wav",    "frame": 14,  "gain": 0.87, "note": "dough worked upward, pressed onto the bench at f20" },
-    { "id": "pop",     "file": "pop.wav",     "frame": 27,  "gain": 0.56, "note": "a puff of flour as the face appears" },
-    { "id": "knead",   "file": "knead.wav",   "frame": 30,  "gain": 0.87, "note": "hands working eighths on the grid, pin joining at the end" },
-    { "id": "build",   "file": "build.wav",   "frame": 45,  "gain": 0.82, "note": "oven opening up, steam, pin and hands accelerating" },
-    { "id": "impact",  "file": "impact.wav",  "frame": 90,  "gain": 0.91, "note": "the loaf goes down on the board" },
-    { "id": "reveal",  "file": "reveal.wav",  "frame": 91,  "gain": 0.72, "note": "crust answering as the wordmark draws on" },
-    { "id": "sparkle", "file": "sparkle.wav", "frame": 108, "gain": 0.57, "note": "the mascot lands as the tittle of the i" },
-    { "id": "hold",    "file": "hold.wav",    "frame": 90,  "gain": 0.68, "note": "the loaf resting, crust cooling to the end" }
-  ],
-  "duck": {
-    "target": "bed",
-    "comment": "The bed steps back for the hit so the impact has room, then eases back in.",
-    "atFrame": 88,
-    "toGain": 0.35,
-    "recoverFrames": 45
-  }
+    { "id": "growth", "file": "growth.wav", "frame": 5,  "gain": 0.92, "note": "a plant pushing up out of the ground; reaches full height at f27" },
+    { "id": "whoosh", "file": "whoosh.wav", "frame": 47, "gain": 0.66, "note": "the camera push, closing exactly on the cut at f90" },
+    { "id": "reveal", "file": "reveal.wav", "frame": 90, "gain": 1.00, "note": "the logo lands; its tail carries to the end of the frame" }
+  ]
 }

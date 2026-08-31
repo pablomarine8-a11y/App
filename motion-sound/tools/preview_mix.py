@@ -37,21 +37,9 @@ def main() -> None:
     total = n_samples(sheet["durationInFrames"] / fps)
     mix = np.zeros((2, total))
 
-    duck = sheet.get("duck")
     for cue in sheet["cues"]:
         stem = read_wav(os.path.join(ROOT, "public", "audio", cue["file"]))
         gain = np.full(stem.shape[1], float(cue["gain"]))
-        if duck and cue["id"] == duck["target"]:
-            start = n_samples(duck["atFrame"] / fps)
-            rec = max(n_samples(duck["recoverFrames"] / fps), 1)
-            idx = np.arange(stem.shape[1])
-            # Must match the volume callback in src/VerdiReveal.tsx exactly:
-            # the recovery clamps at 1.0, so the bed returns to full level
-            # once the ramp finishes rather than staying ducked to the end.
-            through = np.clip((idx - start) / rec, 0.0, 1.0)
-            env = np.where(idx < start, 1.0,
-                           duck["toGain"] + (1 - duck["toGain"]) * through)
-            gain = gain * env
         at = n_samples(cue["frame"] / fps)
         j = min(at + stem.shape[1], total)
         if at < total:
