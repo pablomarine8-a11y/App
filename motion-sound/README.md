@@ -11,7 +11,12 @@ hunting for a replacement library.
 
 ## Result
 
-`out/verdi_motion_sound.mp4` — 1080×1920, 30 fps, 6.00 s, AAC 256 kbps stereo.
+`deliverables/verdi_motion_sound.mp4` — 1080×1920, 30 fps, 6.00 s, AAC 256 kbps
+stereo. The bare soundtrack is alongside it as `verdi_soundtrack.wav` if you
+need to drop it onto another edit.
+
+`npm run render` writes to `out/`, which is ignored; `deliverables/` holds the
+released copy.
 
 - **-15.0 LUFS integrated, -1.08 dBTP.** Roughly 1 dB under the -14 LUFS that
   social platforms normalise to, which keeps the transient punch of a sting
