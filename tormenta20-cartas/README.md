@@ -17,7 +17,8 @@ internet). Depois:
    - *Baixar PNGs (.zip)* — um arquivo por carta, nomeado `001-espada-longa.png`;
    - *Folhas A4 (PNG)* — as cartas dispostas na folha, com marcas de corte;
    - *Imprimir* — manda as folhas direto para a impressora (ou "Salvar em PDF");
-   - *Verso* — o dorso da carta, com o nome da campanha.
+   - *Verso* — o dorso da carta, com o nome da campanha;
+   - *Moldura vazia (PNG)* — o molde com transparência, para montar à mão.
 
 Na galeria, clique numa carta para ampliar e baixar só ela. Clique no quadradinho ✓ (ou
 Alt+clique na carta) para tirá-la da exportação.
@@ -98,6 +99,20 @@ A coluna `imagem` também aceita a arte direto na lista, como `data:` URL. **Um 
 comum (`arte/espada.jpg`) só funciona servindo a pasta por http** — abrindo por `file://` o
 navegador "suja" o canvas e bloqueia a exportação; a ferramenta avisa em vez de falhar calada.
 Para servir localmente: `npx http-server` na pasta e abra o endereço que ele mostrar.
+
+## Molde para montar à mão
+
+*Moldura vazia (PNG)* baixa um `.zip` com duas versões do molde, no tamanho, na cor e na
+resolução que estiverem selecionados:
+
+- **`moldura-vazada`** — só a moldura entalhada, com **todo o miolo transparente**. Coloque sua
+  arte na camada de baixo e ela preenche a carta inteira; as pontas góticas continuam por cima,
+  invadindo o vão como nas cartas oficiais.
+- **`moldura-com-painel`** — moldura, faixa preta do título e pergaminho já prontos, com a
+  **janela da arte vazada** e a linha do rodapé no lugar. Você só encaixa a imagem e escreve.
+
+Em ambos os cantos arredondados ficam transparentes, então a silhueta da carta sai limpa sobre
+qualquer fundo. Escolhendo *Automática* na moldura, o molde sai em carmim.
 
 ## Formato do arquivo
 

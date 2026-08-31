@@ -1192,6 +1192,101 @@ async function baixaVersoInterno(){
   aviso('Verso gerado — imprima no dorso da folha para cartas frente e verso.', 'ok');
 }
 
+
+/* ------------------------------------------------------- moldura vazia
+   Molde PNG com transparência para montar a carta à mão: o miolo é
+   perfurado, e o que sobra é só a arte da moldura. */
+
+function novaMoldura(cfg, dpi, tipo){
+  const mm = dpi / 25.4;
+  const sg = cfg.sangria, l = cfg.l, a = cfg.a;
+  const cv = document.createElement('canvas');
+  cv.width  = Math.round((l + sg * 2) * mm);
+  cv.height = Math.round((a + sg * 2) * mm);
+  const ctx = cv.getContext('2d');
+  ctx.scale(mm, mm);
+
+  const pal = PALETAS[cfg.paleta] || PALETAS.carmim;
+  const rnd = semente('moldura|' + (cfg.paleta || 'carmim'));
+
+  /* sem sangria, o canto arredondado fica transparente: a silhueta sai limpa */
+  ctx.save();
+  if (!sg){ caminhoArredondado(ctx, 0, 0, l, a, l * 0.045); ctx.clip(); }
+  molduraEntalhada(ctx, l + sg * 2, a + sg * 2, pal, rnd);
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(sg, sg);
+
+  const mold    = l * 0.075;
+  const bandaA  = a * 0.108;
+  const painelY = mold + bandaA + a * 0.005;
+  const painelX = mold, painelL = l - mold * 2, painelA = a - mold - painelY;
+  const p = l * 0.058;
+
+  const perfura = (x, y, larg, alt, r) => {
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = '#000';
+    caminhoArredondado(ctx, x, y, larg, alt, r);
+    ctx.fill();
+    ctx.restore();
+  };
+
+  if (tipo === 'painel'){
+    /* faixa preta e pergaminho prontos; só a janela da arte fica vazada */
+    bicosGoticos(ctx, l, a, mold, pal);
+    ctx.fillStyle = BANDA;
+    ctx.fillRect(mold, mold, painelL, bandaA);
+    ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = l * 0.004;
+    ctx.strokeRect(mold, mold, painelL, bandaA);
+    ctx.fillStyle = pal.selo; ctx.globalAlpha = 0.85;
+    ctx.fillRect(mold, mold + bandaA - a * 0.004, painelL, a * 0.004);
+    ctx.globalAlpha = 1;
+
+    painelPergaminho(ctx, painelX, painelY, painelL, painelA, rnd);
+
+    const rodapeY = painelY + painelA - p * 0.62;
+    ctx.strokeStyle = 'rgba(120,100,72,.42)'; ctx.lineWidth = l * 0.003;
+    ctx.beginPath();
+    ctx.moveTo(painelX + p, rodapeY - a * 0.019);
+    ctx.lineTo(painelX + painelL - p, rodapeY - a * 0.019);
+    ctx.stroke();
+
+    perfura(painelX + p * 0.55, painelY + p * 0.7, painelL - p * 1.1, painelA * 0.46, l * 0.018);
+    bicosGoticos(ctx, l, a, mold, pal);
+  } else {
+    perfura(mold, mold, painelL, a - mold * 2, l * 0.02);
+    bicosGoticos(ctx, l, a, mold, pal);   // as pontas invadem o vão, como na carta
+  }
+
+  ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = l * 0.006;
+  caminhoArredondado(ctx, ctx.lineWidth / 2, ctx.lineWidth / 2, l - ctx.lineWidth, a - ctx.lineWidth, l * 0.045);
+  ctx.stroke();
+  ctx.restore();
+  return cv;
+}
+
+async function baixaMolduras(){
+  try {
+    const cfg = cfgAtual();
+    if (cfg.paleta === 'auto') cfg.paleta = 'carmim';
+    const dpi = parseInt($('#dpi').value, 10);
+    const marca = `${cfg.l}x${cfg.a}-${cfg.paleta}-${dpi}dpi${cfg.sangria ? '-sangria' : ''}`;
+    const arquivos = [];
+    for (const [tipo, nome] of [['vazada', 'moldura-vazada'], ['painel', 'moldura-com-painel']]){
+      arquivos.push({
+        nome: `${nome}-${marca}.png`,
+        dados: await bytes(await imagemBlob(novaMoldura(cfg, dpi, tipo), FORMATOS.png)),
+      });
+    }
+    baixa(montaZip(arquivos), `molduras-${marca}.zip`);
+    aviso('Duas molduras em PNG transparente: miolo todo vazado e versão com o pergaminho pronto.', 'ok');
+  } catch (e){
+    aviso(e.message || String(e), 'erro');
+  }
+}
+
 /* ================================================================= exemplo */
 
 const EXEMPLO = `nome;tipo;raridade;preco;espacos;dano;critico;tipodano;alcance;defesa;penalidade;proficiencia;empunhadura;ativacao;cargas;descricao;fonte
@@ -1302,6 +1397,7 @@ function liga(){
   $('#btn-folhas').addEventListener('click', baixaFolhas);
   $('#btn-imprimir').addEventListener('click', imprime);
   $('#btn-verso').addEventListener('click', baixaVerso);
+  $('#btn-moldura').addEventListener('click', baixaMolduras);
 
   $('#sel-todas').addEventListener('click', () => {
     estado.fora = new Set();
