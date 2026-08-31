@@ -314,13 +314,51 @@ def upright_bass(freq: float, seconds: float, seed: int = 5) -> np.ndarray:
 
 
 def wood_knock(freq: float, seconds: float = 0.18, seed: int = 6) -> np.ndarray:
-    """Wooden tap -- a spoon on a board, a loaf set down."""
+    """A struck wooden board. Real wood rings on several inharmonic modes
+    and is mostly transient, so a clean sine decay gives it away as a
+    synthesised tone -- these ratios are deliberately not integers."""
     t = t_axis(seconds)
-    y = np.sin(2 * np.pi * freq * t) * np.exp(-3 * t / (seconds * 0.16))
-    y += np.sin(2 * np.pi * freq * 2.4 * t) * np.exp(-3 * t / (seconds * 0.07)) * 0.35
-    click = bandpass(noise(0.006, seed=seed), 600, 4200) * env_ad(0.006, 0.0002, 0.002)
-    y[: len(click)] += click * 0.5
+    y = np.zeros(len(t))
+    rng = np.random.default_rng(seed)
+    for mult, amp, dec in ((1.00, 1.00, 0.055), (2.31, 0.42, 0.034),
+                           (3.87, 0.18, 0.022), (5.62, 0.07, 0.015)):
+        f = freq * mult * rng.uniform(0.985, 1.015)
+        if f > SR * 0.45:
+            continue
+        y += np.sin(2 * np.pi * f * t) * np.exp(-3 * t / (seconds * dec)) * amp
+
+    # most of what you hear in a knock is the strike, not the ring
+    hit = filt(noise(min(0.02, seconds), seed=seed + 1), max(freq * 9, 900), "low")
+    hit = filt(hit, max(freq * 0.7, 60), "high")
+    hit *= env_ad(min(0.02, seconds), 0.0002, 0.006)
+    y[: len(hit)] += hit * 2.2
+
+    # and the board itself, breathing under it
+    knockbody = bandpass(noise(seconds, seed=seed + 2), freq * 0.8, freq * 3.2)
+    y += knockbody * env_ad(seconds, 0.0005, seconds * 0.09) * 0.9
     return y / (np.max(np.abs(y)) + 1e-9)
+
+
+def bench_tap(seconds: float = 0.12, seed: int = 7, bright: float = 1.0) -> np.ndarray:
+    """Knuckles or a wooden spoon on a bench -- dry, short, no tone."""
+    y = filt(noise(seconds, seed=seed), 1100 + 2600 * bright, "low")
+    y = filt(y, 260, "high")
+    y *= env_ad(seconds, 0.0003, 0.012)
+    ring = bandpass(noise(seconds, seed=seed + 1), 320, 900) * env_ad(seconds, 0.001, 0.03)
+    return (y + ring * 0.4) / (np.max(np.abs(y + ring * 0.4)) + 1e-9)
+
+
+def cloth_swipe(seconds: float = 0.2, seed: int = 8, peak_at: float = 0.4) -> np.ndarray:
+    """An apron or a tea towel moved past the mic. Granular, so it does not
+    turn into the smooth filtered-noise swoosh every transition library has."""
+    x = bandpass(noise(seconds, seed=seed), 500, 6000, order=2)
+    x *= rand_lfo(seconds, 40.0, seed=seed + 1, floor=0.25)
+    rng = np.random.default_rng(seed + 2)
+    for _ in range(int(seconds * 60)):
+        at = rng.uniform(0, max(seconds - 0.01, 0.001))
+        t = bandpass(noise(0.008, seed=int(rng.integers(1, 10**6))), 1200, 7000)
+        place(x, t * env_ad(0.008, 0.0002, 0.002), at, rng.uniform(0.1, 0.5))
+    return x * env_swell(seconds, peak_at=peak_at, shape=1.3)
 
 
 def shaker(seconds: float = 0.06, seed: int = 7, tone: float = 1.0) -> np.ndarray:
@@ -369,6 +407,151 @@ def crackle(seconds: float, seed: int = 11, density: float = 40.0,
         place(out, t, at, rng.uniform(0.25, 1.0))
         at += rng.exponential(1.0 / density)
     return out / (np.max(np.abs(out)) + 1e-9)
+
+
+# --------------------------------------------------------------------------
+# foley -- the physical gestures of a bakery
+# --------------------------------------------------------------------------
+def rand_lfo(seconds: float, rate: float = 8.0, seed: int = 0,
+             floor: float = 0.0) -> np.ndarray:
+    """A control signal that wanders instead of cycling. Periodic modulation
+    is the single biggest giveaway that a 'foley' sound was synthesised."""
+    n = n_samples(seconds)
+    rng = np.random.default_rng(seed)
+    k = max(int(seconds * rate * 2) + 4, 4)
+    ctrl = rng.normal(0, 1, k)
+    ctrl = np.interp(np.linspace(0, k - 1, n), np.arange(k), ctrl)
+    ctrl = filt(ctrl, max(rate, 1.0), "low")
+    ctrl = np.abs(ctrl)
+    ctrl /= ctrl.max() + 1e-9
+    return floor + (1.0 - floor) * ctrl
+
+
+def dough_press(seconds: float, seed: int = 1, wet: float = 1.0) -> np.ndarray:
+    """Dough worked by hand: dull, damp, irregular. Slow random amplitude
+    movement is what separates this from plain filtered noise."""
+    rng = np.random.default_rng(seed)
+    n = n_samples(seconds)
+    x = noise(seconds, seed=seed)
+    x = filt_sweep(x, sweep(1100, 420, seconds), "low", order=2)
+    x = filt(x, 90, "high")
+
+    # stick-slip: a few slow irregular gestures rather than a steady hiss
+    ctrl = rng.normal(0, 1, max(int(seconds * 26), 4))
+    ctrl = np.interp(np.linspace(0, len(ctrl) - 1, n), np.arange(len(ctrl)), ctrl)
+    ctrl = np.abs(filt(ctrl, 14, "low"))
+    ctrl /= ctrl.max() + 1e-9
+    x *= 0.25 + 0.75 * ctrl
+
+    # a damp resonance that drifts, so it reads as something soft and heavy
+    res = bandpass(x, 170, 520) * 0.9 * wet
+    return fade((x * 0.7 + res) / (np.max(np.abs(x * 0.7 + res)) + 1e-9), 0.01, 0.03)
+
+
+def knead_slap(seconds: float = 0.2, seed: int = 2, weight: float = 1.0) -> np.ndarray:
+    """Dough dropped onto a floured bench. Dull thud, no crack."""
+    body = bandpass(noise(0.14, seed=seed + 5), 70 * weight, 210 * weight, order=2)
+    body *= env_ad(0.14, 0.001, 0.035)
+    slap = filt(noise(0.09, seed=seed), 900, "low")
+    slap = filt(slap, 120, "high") * env_ad(0.09, 0.0008, 0.022)
+    out = silence(seconds)
+    place(out, body, 0.0, 0.85)
+    place(out, slap, 0.0, 0.9)
+    return out / (np.max(np.abs(out)) + 1e-9)
+
+
+def flour_sift(seconds: float, seed: int = 3, peak_at: float = 0.5) -> np.ndarray:
+    """Fine powder falling -- close to sand, no low end at all."""
+    x = bandpass(noise(seconds, seed=seed), 3200, 11000, order=2)
+    rng = np.random.default_rng(seed + 1)
+    grain = np.abs(rng.normal(0, 1, n_samples(seconds)))
+    grain = filt(grain, 60, "low")
+    grain /= grain.max() + 1e-9
+    return x * (0.4 + 0.6 * grain) * env_swell(seconds, peak_at=peak_at, shape=1.3)
+
+
+def paper_rustle(seconds: float, seed: int = 4, density: float = 130.0) -> np.ndarray:
+    """A bag or a cloth being handled: dense crinkle over a breath of air."""
+    out = silence(seconds)
+    rng = np.random.default_rng(seed)
+    at = 0.0
+    while at < seconds - 0.005:
+        d = 0.008
+        t = bandpass(noise(d, seed=int(rng.integers(1, 10**6))), 1500, 9000)
+        t *= env_ad(d, 0.0002, 0.0025)
+        place(out, t, at, rng.uniform(0.2, 1.0))
+        at += rng.exponential(1.0 / density)
+    bedn = bandpass(noise(seconds, seed=seed + 7), 700, 5000) * 0.28
+    return (out + bedn * env_swell(seconds, 0.5, 1.2)) / (
+        np.max(np.abs(out + bedn)) + 1e-9)
+
+
+def rolling_pin(seconds: float, seed: int = 5, rate0: float = 7.0,
+                rate1: float = 7.0) -> np.ndarray:
+    """A pin rolled over a bench: a low rumble with the wood turning in it."""
+    n = n_samples(seconds)
+    x = filt(noise(seconds, seed=seed), 620, "low")
+    x = filt(x, 70, "high")
+    rate = sweep(rate0, rate1, seconds)
+    phase = 2 * np.pi * np.cumsum(rate) / SR
+    # the roll, plus an uneven hand on top of it
+    roll = 0.5 + 0.5 * np.sin(phase)
+    roll *= rand_lfo(seconds, max(rate0, 3.0), seed=seed + 9, floor=0.45)
+    x *= 0.4 + 0.6 * roll
+    wood = bandpass(noise(seconds, seed=seed + 3), 180, 460) * 0.5
+    return fade((x + wood * 0.5) / (np.max(np.abs(x + wood * 0.5)) + 1e-9), 0.02, 0.03)
+
+
+def oven_hum(seconds: float, seed: int = 6, level: float = 1.0) -> np.ndarray:
+    """A gas oven roaring behind everything. Built entirely from filtered
+    noise and broad resonances -- no oscillators, because a steady sine at
+    50 Hz reads as an electrical hum rather than as a flame."""
+    rumble = filt(noise(seconds, seed=seed), 130, "low")
+    rumble *= rand_lfo(seconds, 2.2, seed=seed + 1, floor=0.45)
+
+    # the body of the flame: broad, not a pitch
+    body = bandpass(noise(seconds, seed=seed + 2), 80, 240, order=2)
+    body *= rand_lfo(seconds, 3.5, seed=seed + 3, floor=0.4)
+
+    # draft through the vent
+    draft = bandpass(noise(seconds, seed=seed + 4), 300, 1500, order=2)
+    draft *= rand_lfo(seconds, 1.4, seed=seed + 5, floor=0.5)
+
+    y = rumble * 1.0 + body * 0.55 + draft * 0.22
+    return y / (np.max(np.abs(y)) + 1e-9) * level
+
+
+def steam(seconds: float, seed: int = 7, peak_at: float = 0.35,
+          lo: float = 2200, hi: float = 9000) -> np.ndarray:
+    """Steam escaping a crust -- a hiss with a little flutter in it."""
+    x = bandpass(noise(seconds, seed=seed), lo, hi, order=2)
+    x *= rand_lfo(seconds, 14.0, seed=seed + 11, floor=0.62)
+    return x * env_swell(seconds, peak_at=peak_at, shape=1.6)
+
+
+def wood_creak(seconds: float, seed: int = 8, f0: float = 210.0,
+               f1: float = 420.0) -> np.ndarray:
+    """Stick-slip friction on wood: a narrow resonance dragged upward."""
+    n = n_samples(seconds)
+    rng = np.random.default_rng(seed)
+    x = noise(seconds, seed=seed)
+    centre = sweep(f0, f1, seconds)
+    y = np.zeros(n)
+    block = 256
+    from scipy import signal as _sig
+    zi = None
+    for i in range(0, n, block):
+        j = min(i + block, n)
+        c = float(np.clip(centre[i:j].mean(), 60, SR * 0.4))
+        b, a = _sig.butter(2, [max(c * 0.85, 40) / (SR / 2),
+                               min(c * 1.18, SR * 0.44) / (SR / 2)], btype="band")
+        if zi is None or len(zi) != max(len(a), len(b)) - 1:
+            zi = np.zeros(max(len(a), len(b)) - 1)
+        y[i:j], zi = _sig.lfilter(b, a, x[i:j], zi=zi)
+    grip = np.abs(filt(rng.normal(0, 1, n), 9, "low"))
+    grip /= grip.max() + 1e-9
+    y *= 0.3 + 0.7 * grip
+    return fade(y / (np.max(np.abs(y)) + 1e-9), 0.02, 0.04)
 
 
 # --------------------------------------------------------------------------

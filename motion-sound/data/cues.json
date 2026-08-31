@@ -3,16 +3,16 @@
   "durationInFrames": 180,
   "comment": "Cue sheet for the Verdi reveal. `frame` is where the stem starts on the 30fps timeline; `gain` is its level in the mix. Both tools/preview_mix.py and src/VerdiReveal.tsx read this file, so the audio timeline has a single source of truth.",
   "cues": [
-    { "id": "bed",     "file": "bed.wav",     "frame": 0,   "gain": 1.00, "note": "room tone + a reed drone so quiet it reads as warmth" },
-    { "id": "sprout",  "file": "sprout.wav",  "frame": 5,   "gain": 0.68, "note": "wooden tap, flour puff, cloth, a little crackle" },
-    { "id": "rise",    "file": "rise.wav",    "frame": 14,  "gain": 0.75, "note": "brush sweep into a nylon G3, landing at f20" },
-    { "id": "pop",     "file": "pop.wav",     "frame": 27,  "gain": 0.48, "note": "wood tock, a clap, music-box triad as the face appears" },
-    { "id": "motif",   "file": "motif.wav",   "frame": 30,  "gain": 0.75, "note": "nylon guitar phrase G4-B4-D5 over the idle, reed bridging into the build" },
-    { "id": "riser",   "file": "riser.wav",   "frame": 45,  "gain": 0.75, "note": "accordion swell, brush roll, walking bass, accelerating shakers and claps" },
-    { "id": "impact",  "file": "impact.wav",  "frame": 90,  "gain": 0.63, "note": "the loaf lands: wooden thump, plucked bass, full strum, flour lifting" },
-    { "id": "reveal",  "file": "reveal.wav",  "frame": 91,  "gain": 0.60, "note": "music box climbing as the wordmark draws on" },
-    { "id": "sparkle", "file": "sparkle.wav", "frame": 108, "gain": 0.49, "note": "the mascot lands as the tittle of the i" },
-    { "id": "chord",   "file": "chord.wav",   "frame": 90,  "gain": 0.45, "note": "G add9 on guitar, felt piano and reeds; crust cooling underneath" }
+    { "id": "bed",     "file": "bed.wav",     "frame": 0,   "gain": 1.00, "note": "the oven and the room, under everything" },
+    { "id": "sprout",  "file": "sprout.wav",  "frame": 5,   "gain": 0.79, "note": "the bag opens, flour goes down" },
+    { "id": "rise",    "file": "rise.wav",    "frame": 14,  "gain": 0.87, "note": "dough worked upward, pressed onto the bench at f20" },
+    { "id": "pop",     "file": "pop.wav",     "frame": 27,  "gain": 0.56, "note": "a puff of flour as the face appears" },
+    { "id": "knead",   "file": "knead.wav",   "frame": 30,  "gain": 0.87, "note": "hands working eighths on the grid, pin joining at the end" },
+    { "id": "build",   "file": "build.wav",   "frame": 45,  "gain": 0.82, "note": "oven opening up, steam, pin and hands accelerating" },
+    { "id": "impact",  "file": "impact.wav",  "frame": 90,  "gain": 0.91, "note": "the loaf goes down on the board" },
+    { "id": "reveal",  "file": "reveal.wav",  "frame": 91,  "gain": 0.72, "note": "crust answering as the wordmark draws on" },
+    { "id": "sparkle", "file": "sparkle.wav", "frame": 108, "gain": 0.57, "note": "the mascot lands as the tittle of the i" },
+    { "id": "hold",    "file": "hold.wav",    "frame": 90,  "gain": 0.68, "note": "the loaf resting, crust cooling to the end" }
   ],
   "duck": {
     "target": "bed",
