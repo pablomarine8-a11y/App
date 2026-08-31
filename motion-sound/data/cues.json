@@ -1,0 +1,24 @@
+{
+  "fps": 30,
+  "durationInFrames": 180,
+  "comment": "Cue sheet for the Verdi reveal. `frame` is where the stem starts on the 30fps timeline; `gain` is its level in the mix. Both tools/preview_mix.py and src/VerdiReveal.tsx read this file, so the audio timeline has a single source of truth.",
+  "cues": [
+    { "id": "bed",     "file": "bed.wav",     "frame": 0,   "gain": 1.00, "note": "air + root drone under the whole piece" },
+    { "id": "sprout",  "file": "sprout.wav",  "frame": 5,   "gain": 0.60, "note": "leaves break ground and unfurl" },
+    { "id": "rise",    "file": "rise.wav",    "frame": 14,  "gain": 0.70, "note": "cob pushes up, lands on F4 at f20" },
+    { "id": "pop",     "file": "pop.wav",     "frame": 27,  "gain": 0.80, "note": "face + hair tuft spring in" },
+    { "id": "motif",   "file": "motif.wav",   "frame": 30,  "gain": 0.62, "note": "kalimba brand phrase over the idle" },
+    { "id": "riser",   "file": "riser.wav",   "frame": 45,  "gain": 0.85, "note": "camera push-in build, ends on the cut" },
+    { "id": "impact",  "file": "impact.wav",  "frame": 90,  "gain": 1.00, "note": "the reveal hit + sub drop" },
+    { "id": "reveal",  "file": "reveal.wav",  "frame": 91,  "gain": 0.65, "note": "shimmer as the wordmark draws on" },
+    { "id": "sparkle", "file": "sparkle.wav", "frame": 108, "gain": 0.50, "note": "mascot lands as the tittle of the i" },
+    { "id": "chord",   "file": "chord.wav",   "frame": 90,  "gain": 0.80, "note": "F major add9 resolution, holds to the end" }
+  ],
+  "duck": {
+    "target": "bed",
+    "comment": "The bed steps back for the hit so the impact has room, then eases back in.",
+    "atFrame": 88,
+    "toGain": 0.35,
+    "recoverFrames": 45
+  }
+}

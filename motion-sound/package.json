@@ -1,0 +1,24 @@
+{
+  "name": "verdi-motion-sound",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sound design for the Verdi logo reveal, composed on a Remotion timeline.",
+  "scripts": {
+    "stems": "python3 tools/analyze_motion.py public/verdi_motion.mp4 && python3 tools/sound_design.py",
+    "mix": "python3 tools/preview_mix.py",
+    "studio": "remotion studio",
+    "soundtrack": "remotion render VerdiReveal out/soundtrack.wav --codec=wav",
+    "mux": "ffmpeg -y -i public/verdi_motion.mp4 -i out/soundtrack.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 256k -ar 48000 -movflags +faststart out/verdi_motion_sound.mp4",
+    "render": "npm run soundtrack && npm run mux"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.428",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.428"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "typescript": "5.9.3"
+  }
+}
