@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Forja de Cartas · Tormenta 20</title>
+<link rel="stylesheet" href="estilo.css" />
+</head>
+<body>
+<header class="topo">
+  <h1>Forja de Cartas</h1>
+  <p>Cole a lista de itens da sua mesa e leve embora um PNG por carta, no visual das cartas oficiais.</p>
+</header>
+
+<main class="colunas">
+  <section class="painel" aria-label="Controles">
+
+    <h2><span class="passo">1</span> Seus itens</h2>
+    <textarea id="dados" spellcheck="false" placeholder="Cole aqui seu CSV (com cabeçalho) ou um JSON com uma lista de itens.
+
+nome;tipo;preco;espacos;dano;critico;descricao
+Espada longa;Arma marcial;50;1;1d8;19/x2;Lâmina de guarda reta, boa para duelos."></textarea>
+
+    <div class="botoes">
+      <button id="btn-gerar" class="primario">Gerar cartas</button>
+      <button id="btn-exemplo" class="fantasma">Carregar exemplo</button>
+      <label class="fantasma arquivo">Abrir arquivo<input id="arquivo" type="file" accept=".csv,.tsv,.json,.txt" hidden /></label>
+      <button id="btn-limpar" class="fantasma">Limpar</button>
+    </div>
+    <p id="status" class="status" role="status"></p>
+
+    <details class="campos">
+      <summary>Quais colunas o gerador entende</summary>
+      <div id="tabela-campos"></div>
+      <p class="nota">Com acento ou sem, maiúscula ou minúscula — tanto faz. <strong>Colunas desconhecidas viram
+      linhas extras na carta</strong>, então nada da sua planilha se perde. Na descrição, um trecho curto seguido
+      de ponto vira título em vermelho (<em>“Golpe Divino. Quando faz um ataque…”</em>), e <code>|</code> separa
+      parágrafos.</p>
+    </details>
+
+    <h2><span class="passo">2</span> Ajustes</h2>
+    <div class="grade-campos">
+      <label>Tamanho
+        <select id="tamanho">
+          <option value="70x120" selected>Tarô · 70×120 mm</option>
+          <option value="63x88">Pôquer · 63×88 mm</option>
+          <option value="59x91">Bridge · 59×91 mm</option>
+          <option value="44x68">Mini · 44×68 mm</option>
+        </select>
+      </label>
+      <label>Resolução
+        <select id="dpi">
+          <option value="300" selected>300 dpi (gráfica)</option>
+          <option value="600">600 dpi (máxima)</option>
+          <option value="150">150 dpi (tela / VTT)</option>
+        </select>
+      </label>
+      <label>Moldura
+        <select id="paleta">
+          <option value="auto" selected>Automática (por tipo)</option>
+          <option value="carmim">Carmim (oficial)</option>
+          <option value="arcano">Arcano · azul</option>
+          <option value="esmeralda">Esmeralda · verde</option>
+          <option value="violeta">Violeta · roxo</option>
+          <option value="ambar">Âmbar · dourado</option>
+          <option value="obsidiana">Obsidiana · grafite</option>
+        </select>
+      </label>
+      <label>Formato
+        <select id="formato">
+          <option value="png" selected>PNG (gráfica)</option>
+          <option value="webp">WebP (leve)</option>
+          <option value="jpeg">JPEG (leve)</option>
+        </select>
+      </label>
+      <label>Sangria
+        <select id="sangria">
+          <option value="0" selected>Sem sangria</option>
+          <option value="3">3 mm (gráfica)</option>
+        </select>
+      </label>
+      <label>Margem da folha
+        <select id="margem">
+          <option value="5" selected>5 mm (impressora comum)</option>
+          <option value="10">10 mm (folgada)</option>
+          <option value="0">0 mm (borda a borda)</option>
+        </select>
+      </label>
+      <label>Nome no verso
+        <input id="campanha" type="text" placeholder="Ex.: Crônicas de Arton" maxlength="40" />
+      </label>
+    </div>
+    <p class="nota">A coluna <code>cor</code> troca a moldura item a item (ex.: <code>arcano</code> para itens
+    mágicos, <code>ambar</code> para relíquias).</p>
+    <p id="info-folha" class="nota"></p>
+
+    <h2><span class="passo">3</span> Exportar</h2>
+    <div class="botoes">
+      <button id="btn-zip" class="primario">Baixar PNGs (.zip)</button>
+      <button id="btn-folhas" class="fantasma">Folhas A4 (PNG)</button>
+      <button id="btn-imprimir" class="fantasma">Imprimir</button>
+      <button id="btn-verso" class="fantasma">Verso</button>
+    </div>
+    <div id="progresso" class="progresso" hidden><div class="trilho"><div id="barra"></div></div><span id="progresso-txt"></span></div>
+  </section>
+
+  <section class="galeria" aria-label="Cartas">
+    <div class="galeria-topo">
+      <span id="contagem">Nenhuma carta ainda</span>
+      <span class="acoes-sel">
+        <button id="sel-todas" class="fantasma pequeno">Marcar todas</button>
+        <button id="sel-nenhuma" class="fantasma pequeno">Desmarcar</button>
+      </span>
+    </div>
+    <div id="grade" class="grade"></div>
+    <div id="vazio" class="vazio">
+      <p>As cartas aparecem aqui.</p>
+      <p class="nota">Comece por <em>Carregar exemplo</em> para ver o formato esperado.</p>
+    </div>
+  </section>
+</main>
+
+<dialog id="lupa">
+  <div class="lupa-corpo">
+    <canvas id="lupa-canvas"></canvas>
+    <div class="lupa-lado">
+      <h3 id="lupa-titulo"></h3>
+      <p id="lupa-sub" class="nota"></p>
+      <button id="lupa-baixar" class="primario">Baixar esta carta</button>
+      <button id="lupa-fechar" class="fantasma">Fechar</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="folhas" class="folhas" aria-hidden="true"></div>
+
+<footer class="rodape">
+  <p>Tormenta 20 é propriedade da Jambô Editora. Esta ferramenta não contém o conteúdo do livro:
+  ela só diagrama os dados que <strong>você</strong> fornece.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+{
+  "itens": [
+    {
+      "nome": "Espada longa",
+      "tipo": "Arma marcial corpo a corpo",
+      "preco": "50",
+      "espacos": "1",
+      "dano": "1d8",
+      "critico": "x2",
+      "tipodano": "Corte",
+      "proficiencia": "Marcial",
+      "empunhadura": "Uma mão",
+      "descricao": "Lâmina reta de guarda cruzada, arma de quem aprendeu a lutar em formação.",
+      "fonte": "valores ilustrativos"
+    },
+    {
+      "nome": "Adaga",
+      "tipo": "Arma simples corpo a corpo",
+      "preco": "2",
+      "espacos": "1",
+      "dano": "1d4",
+      "critico": "19/x2",
+      "tipodano": "Perfuração",
+      "alcance": "Curto",
+      "proficiencia": "Simples",
+      "empunhadura": "Uma mão (leve)",
+      "descricao": "Curta o bastante para esconder na bota e rápida o bastante para não ser vista.",
+      "fonte": "valores ilustrativos"
+    },
+    {
+      "nome": "Arco longo",
+      "tipo": "Arma marcial à distância",
+      "preco": "150",
+      "espacos": "2",
+      "dano": "1d8",
+      "critico": "x3",
+      "tipodano": "Perfuração",
+      "alcance": "Médio",
+      "proficiencia": "Marcial",
+      "empunhadura": "Duas mãos",
+      "descricao": "Alcança o inimigo antes que ele alcance você — desde que haja espaço para sacar.",
+      "fonte": "valores ilustrativos"
+    },
+    {
+      "nome": "Cota de malha",
+      "tipo": "Armadura pesada",
+      "preco": "150",
+      "espacos": "5",
+      "defesa": "+5",
+      "penalidade": "-3",
+      "proficiencia": "Armadura pesada",
+      "descricao": "Anéis de aço entrelaçados: pesada, barulhenta e a diferença entre um corte e um arranhão.",
+      "fonte": "valores ilustrativos"
+    },
+    {
+      "nome": "Escudo pesado",
+      "tipo": "Escudo",
+      "preco": "20",
+      "espacos": "2",
+      "defesa": "+2",
+      "penalidade": "-2",
+      "proficiencia": "Escudo",
+      "empunhadura": "Uma mão",
+      "descricao": "Madeira reforçada com aço. Ocupa a mão livre, mas devolve o favor em toda batalha.",
+      "fonte": "valores ilustrativos"
+    },
+    {
+      "nome": "Poção de cura",
+      "tipo": "Consumível",
+      "raridade": "Menor",
+      "preco": "100",
+      "ativacao": "Ação padrão",
+      "cargas": "1 dose",
+      "descricao": "Bebida amarga que fecha ferimentos enquanto desce pela garganta.",
+      "fonte": "valores ilustrativos"
+    },
+    {
+      "nome": "Corda de seda (15m)",
+      "tipo": "Equipamento geral",
+      "preco": "10",
+      "espacos": "1",
+      "descricao": "Leve, resistente e boa para tudo que o mestre não previu.",
+      "fonte": "valores ilustrativos"
+    },
+    {
+      "nome": "Kit de ladino",
+      "tipo": "Equipamento geral",
+      "preco": "25",
+      "espacos": "2",
+      "descricao": "Gazuas, limas e um espelhinho de cabo longo — o material necessário para abrir o que deveria estar trancado.",
+      "fonte": "valores ilustrativos"
+    },
+    {
+      "nome": "Tocha",
+      "tipo": "Equipamento geral",
+      "preco": "1",
+      "espacos": "1",
+      "descricao": "Queima por uma hora e ilumina uma área modesta. Acesa, também serve de arma improvisada.",
+      "fonte": "valores ilustrativos"
+    },
+    {
+      "nome": "Anel do vigia",
+      "tipo": "Item mágico",
+      "raridade": "Médio",
+      "preco": "2500",
+      "ativacao": "Livre",
+      "descricao": "Sentinela Insone. Enquanto usa o anel você não precisa dormir para descansar — mas os sonhos alheios chegam até você.",
+      "fonte": "exemplo autoral"
+    },
+    {
+      "nome": "Elmo do juramento",
+      "tipo": "Item mágico",
+      "raridade": "Maior",
+      "preco": "9000",
+      "espacos": "2",
+      "defesa": "+1",
+      "ativacao": "Ação padrão",
+      "descricao": "Voto de Ferro. Ao vestir o elmo, escolha um inimigo: contra ele, seus ataques ignoram cobertura leve. | O juramento só termina quando um dos dois cair.",
+      "fonte": "exemplo autoral"
+    },
+    {
+      "nome": "Lâmina do crepúsculo",
+      "tipo": "Arma mágica",
+      "raridade": "Lendário",
+      "preco": "22000",
+      "espacos": "1",
+      "dano": "1d8+1d6",
+      "critico": "19/x2",
+      "tipodano": "Corte e trevas",
+      "proficiencia": "Marcial",
+      "empunhadura": "Uma mão",
+      "descricao": "Sede de Sombras. A cada inimigo abatido a lâmina brilha um pouco menos e pesa um pouco mais na consciência de quem a empunha.",
+      "fonte": "exemplo autoral"
+    }
+  ]
+}

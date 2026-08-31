@@ -1,0 +1,13 @@
+nome;tipo;raridade;preco;espacos;dano;critico;tipodano;alcance;defesa;penalidade;proficiencia;empunhadura;ativacao;cargas;descricao;fonte
+Espada longa;Arma marcial corpo a corpo;;50;1;1d8;x2;Corte;;;;Marcial;Uma mão;;;Lâmina reta de guarda cruzada, arma de quem aprendeu a lutar em formação.;valores ilustrativos
+Adaga;Arma simples corpo a corpo;;2;1;1d4;19/x2;Perfuração;Curto;;;Simples;Uma mão (leve);;;Curta o bastante para esconder na bota e rápida o bastante para não ser vista.;valores ilustrativos
+Arco longo;Arma marcial à distância;;150;2;1d8;x3;Perfuração;Médio;;;Marcial;Duas mãos;;;Alcança o inimigo antes que ele alcance você — desde que haja espaço para sacar.;valores ilustrativos
+Cota de malha;Armadura pesada;;150;5;;;;;+5;-3;Armadura pesada;;;;Anéis de aço entrelaçados: pesada, barulhenta e a diferença entre um corte e um arranhão.;valores ilustrativos
+Escudo pesado;Escudo;;20;2;;;;;+2;-2;Escudo;Uma mão;;;Madeira reforçada com aço. Ocupa a mão livre, mas devolve o favor em toda batalha.;valores ilustrativos
+Poção de cura;Consumível;Menor;100;;;;;;;;;;Ação padrão;1 dose;Bebida amarga que fecha ferimentos enquanto desce pela garganta.;valores ilustrativos
+Corda de seda (15m);Equipamento geral;;10;1;;;;;;;;;;;Leve, resistente e boa para tudo que o mestre não previu.;valores ilustrativos
+Kit de ladino;Equipamento geral;;25;2;;;;;;;;;;;Gazuas, limas e um espelhinho de cabo longo — o material necessário para abrir o que deveria estar trancado.;valores ilustrativos
+Tocha;Equipamento geral;;1;1;;;;;;;;;;;Queima por uma hora e ilumina uma área modesta. Acesa, também serve de arma improvisada.;valores ilustrativos
+Anel do vigia;Item mágico;Médio;2500;;;;;;;;;;Livre;;Sentinela Insone. Enquanto usa o anel você não precisa dormir para descansar — mas os sonhos alheios chegam até você.;exemplo autoral
+Elmo do juramento;Item mágico;Maior;9000;2;;;;;+1;;;;Ação padrão;;Voto de Ferro. Ao vestir o elmo, escolha um inimigo: contra ele, seus ataques ignoram cobertura leve. | O juramento só termina quando um dos dois cair.;exemplo autoral
+Lâmina do crepúsculo;Arma mágica;Lendário;22000;1;1d8+1d6;19/x2;Corte e trevas;;;;Marcial;Uma mão;;;Sede de Sombras. A cada inimigo abatido a lâmina brilha um pouco menos e pesa um pouco mais na consciência de quem a empunha.;exemplo autoral
