@@ -4,6 +4,12 @@ Sound design for the 6-second Verdi logo animation (corn-cob mascot sprouts,
 grows, camera pushes in, the "Verdi" wordmark resolves with the mascot as the
 tittle of the *i*).
 
+Verdi makes bread by hand, so the palette is entirely acoustic: nylon-string
+guitar, felt piano, music box, accordion reeds, hand percussion and wood, plus
+real kitchen gestures — flour puffs, a wooden tap, crust cooling under the
+final hold. Nothing sweeps, drops or shimmers. The reveal is a loaf being set
+down on a board, not a cinematic hit.
+
 The audio timeline is a Remotion composition. Every sound is synthesised from
 oscillators and noise by `tools/sound_design.py` — there are no sampled or
 stock sources — so each hit can be moved to the sample and retuned without
@@ -18,9 +24,8 @@ need to drop it onto another edit.
 `npm run render` writes to `out/`, which is ignored; `deliverables/` holds the
 released copy.
 
-- **-15.0 LUFS integrated, -1.08 dBTP.** Roughly 1 dB under the -14 LUFS that
-  social platforms normalise to, which keeps the transient punch of a sting
-  rather than flattening it to hit a number.
+- **-14.7 LUFS integrated, -2.35 dBTP**, comfortably inside the delivery
+  ceiling and close to the -14 LUFS social platforms normalise to.
 - **The video stream is the original, byte for byte** (verified by MD5 of the
   demuxed H.264). Nothing is re-encoded, so the brand green is exactly the
   source green.
@@ -37,27 +42,29 @@ itself. Two things fell out of that:
    amplitude envelope is driven from the measured curve, so the build tracks
    the acceleration instead of approximating it.
 
-Key of **F major pentatonic**, and the palette is warm and acoustic-leaning —
-kalimba and marimba tones, breathy air, a woody impact over a deep but soft
-sub. A fresh-produce brand should not sound like a metallic sci-fi braam.
+Key of **G major pentatonic**, chosen so the guitar can ring on open strings.
+Written sparely with a half-time feel, so it reads unhurried rather than
+driving.
 
 | Frame | Time | Cue | What it is |
 |------:|-----:|-----|------------|
-| 0   | 0.00 s | `bed`     | air + root drone under the whole piece |
-| 5   | 0.17 s | `sprout`  | earthy thud, leaves unfurling, dry crackles |
-| 14  | 0.47 s | `rise`    | airy whoosh, landing on a woody F4 pluck at 0.67 s |
-| 27  | 0.90 s | `pop`     | cartoon boink + three bells as the face and tuft spring in |
-| 30  | 1.00 s | `motif`   | kalimba brand phrase (F5–A5–C6), sustained root bridging into the build |
-| 45  | 1.50 s | `riser`   | noise + detuned saws + sub, accelerating ticks, whip-away at 2.87 s |
-| 90  | 3.00 s | `impact`  | the hit: sub drop 95→33 Hz, warm tom/wood body, air bloom |
-| 90  | 3.00 s | `chord`   | F major add9 resolution, holds to the end |
-| 91  | 3.03 s | `reveal`  | glass shimmer as the wordmark draws on |
+| 0   | 0.00 s | `bed`     | room tone + a reed drone so quiet it reads as warmth |
+| 5   | 0.17 s | `sprout`  | wooden tap, flour puff, cloth, a little crackle |
+| 14  | 0.47 s | `rise`    | brush sweep into a nylon G3, landing at 0.67 s |
+| 27  | 0.90 s | `pop`     | wood tock, a clap, music-box triad as the face appears |
+| 30  | 1.00 s | `motif`   | nylon guitar phrase G4–B4–D5, reeds bridging into the build |
+| 45  | 1.50 s | `riser`   | accordion swell, brush roll, walking bass, accelerating shakers and claps |
+| 90  | 3.00 s | `impact`  | the loaf lands: wooden thump, plucked bass, full strum, flour lifting |
+| 90  | 3.00 s | `chord`   | G add9 on guitar, felt piano and reeds; crust cooling underneath |
+| 91  | 3.03 s | `reveal`  | music box climbing as the wordmark draws on |
 | 108 | 3.60 s | `sparkle` | the mascot lands as the tittle of the *i* |
 
-Two details that do the heavy lifting: frame 89 is a deliberate near-silence
-(-23.6 dB against -14.4 dB just before it) so the impact on frame 90 lands
-into a hole, and the bed ducks under the hit and eases back over the following
-45 frames.
+Three details do the heavy lifting. Frame 89 is a deliberate near-silence so
+the reveal on frame 90 lands into a hole. The bed ducks under the hit and eases
+back over the following 45 frames. And the impact is gently saturated rather
+than limited — a bare wooden transient peaks long before it sounds big, so
+rounding the attack lets the hit sit 2 dB above everything else instead of
+merely level with the mascot's entrance.
 
 ## Layout
 
@@ -65,7 +72,9 @@ into a hole, and the bed ducks under the hit and eases back over the following
 data/cues.json          when each stem fires and at what level
 data/motion_energy.json per-frame motion curve measured off the animation
 src/VerdiReveal.tsx     the Remotion composition (video + the ten stems)
-tools/dsp.py            synthesis toolkit: oscillators, filters, reverb, voices
+tools/dsp.py            synthesis toolkit: oscillators, filters, reverb, and
+                        the acoustic voices (nylon, felt piano, music box,
+                        reeds, bass, wood, brushes, claps, crackle)
 tools/sound_design.py   the composition — one function per cue
 tools/analyze_motion.py extracts the motion curve
 tools/preview_mix.py    bounces a reference mix and reports loudness

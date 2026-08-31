@@ -208,6 +208,170 @@ def pluck(freq: float, seconds: float, damp: float = 0.5, seed: int = 1) -> np.n
 
 
 # --------------------------------------------------------------------------
+# acoustic voices -- the palette for a handmade bakery
+# --------------------------------------------------------------------------
+def nylon(freq: float, seconds: float, brightness: float = 1.0,
+          damp: float = 0.5, seed: int = 1) -> np.ndarray:
+    """Karplus-Strong nylon-string pluck: warm, woody, a real pick attack."""
+    n = n_samples(seconds)
+    N = max(2, int(round(SR / freq)))
+    rng = np.random.default_rng(seed)
+
+    # a plucked string is excited by a short shaped burst, not white noise
+    exc = rng.normal(0, 1, N)
+    exc = filt(exc, 1400 + 2600 * brightness, "low")
+    exc *= np.linspace(1.0, 0.25, N) ** 0.7
+
+    buf = exc.copy()
+    out = np.zeros(n)
+    idx = 0
+    # heavier damping = the string dies sooner, as nylon does against steel
+    a = 0.5 + 0.16 * (1.0 - damp)
+    loss = 0.9995 - 0.0016 * damp
+    for i in range(n):
+        cur = buf[idx]
+        nxt = buf[(idx + 1) % N]
+        buf[idx] = (cur * a + nxt * (1 - a)) * loss
+        out[i] = cur
+        idx = (idx + 1) % N
+
+    # a little box resonance so it sounds like a guitar and not a wire
+    body = filt(out, 220, "low") * 0.35 + bandpass(out, 90, 260) * 0.3
+    out = out + body
+    k = min(n_samples(0.004), N, n)          # short strings hold fewer samples
+    out[:k] += exc[:k] * 0.25 * brightness
+    return fade(out / (np.max(np.abs(out)) + 1e-9), 0.0005, 0.02)
+
+
+def strum(freqs, seconds: float, spread: float = 0.018, brightness: float = 1.0,
+          seed: int = 1, updown: int = 1) -> np.ndarray:
+    """A chord raked across the strings rather than hit all at once."""
+    out = silence(seconds)
+    order = list(freqs)[:: updown]
+    for k, f in enumerate(order):
+        v = nylon(f, max(seconds - k * spread, 0.05), brightness, 0.5, seed + k)
+        place(out, v, k * spread, 1.0 - 0.06 * k)
+    return out / (np.max(np.abs(out)) + 1e-9)
+
+
+def felt_piano(freq: float, seconds: float, soft: float = 1.0) -> np.ndarray:
+    """Upright piano with felt over the hammers: soft attack, no bite."""
+    t = t_axis(seconds)
+    B = 0.0004                       # string inharmonicity
+    y = np.zeros(len(t))
+    for k in range(1, 9):
+        f = freq * k * np.sqrt(1 + B * k * k)
+        if f > SR * 0.45:
+            break
+        amp = (1.0 / k) ** 1.35
+        dec = seconds * (0.55 / (1 + 0.5 * (k - 1)))
+        y += np.sin(2 * np.pi * f * t) * np.exp(-3 * t / max(dec, 1e-3)) * amp
+    thump = osc(sweep(freq * 1.4, freq * 0.95, 0.03), 0.03, "sine")
+    thump *= env_ad(0.03, 0.001, 0.012)
+    y[: len(thump)] += thump * 0.25
+    y = filt(y, 3200 + 1800 * (1 - soft), "low")     # the felt
+    y *= env_ad(seconds, 0.004 * soft, seconds * 0.5)
+    return y / (np.max(np.abs(y)) + 1e-9)
+
+
+def music_box(freq: float, seconds: float, warmth: float = 1.0) -> np.ndarray:
+    """A struck tine -- glockenspiel/music box. Additive, so it stays sweet
+    where an FM bell would turn glassy."""
+    t = t_axis(seconds)
+    y = np.zeros(len(t))
+    for mult, amp, dec in ((1.0, 1.0, 0.55), (2.76, 0.22, 0.28), (5.40, 0.06, 0.13)):
+        f = freq * mult
+        if f > SR * 0.45:
+            continue
+        y += np.sin(2 * np.pi * f * t) * np.exp(-3 * t / (seconds * dec)) * amp
+    tick = noise(min(0.008, seconds), seed=int(freq) % 733)
+    tick = bandpass(tick, 2500, 9000) * env_ad(min(0.008, seconds), 0.0003, 0.003)
+    y[: len(tick)] += tick * 0.14
+    y = filt(y, 5200 + 2500 * (1 - warmth), "low")
+    return y / (np.max(np.abs(y)) + 1e-9)
+
+
+def reed(freq: float, seconds: float, detune: float = 8.0, breath: float = 0.12,
+         seed: int = 2) -> np.ndarray:
+    """Accordion / harmonium reed: detuned pairs, slow vibrato, some air."""
+    t = t_axis(seconds)
+    vib = 1 + 0.003 * np.sin(2 * np.pi * 4.6 * t + 0.7)
+    y = np.zeros(len(t))
+    for cents, amp in ((-detune, 0.5), (0.0, 0.6), (+detune, 0.5)):
+        f = freq * 2 ** (cents / 1200) * vib
+        y += osc(f, seconds, "saw") * amp
+    y = bandpass(y, max(freq * 0.7, 60), 2600, order=2)
+    air = filt(noise(seconds, seed=seed), 2600, "low") * breath
+    return (y * 0.8 + air) / (np.max(np.abs(y * 0.8 + air)) + 1e-9)
+
+
+def upright_bass(freq: float, seconds: float, seed: int = 5) -> np.ndarray:
+    """Plucked double bass: round, woody, no synth sub underneath it."""
+    v = nylon(freq, seconds, brightness=0.25, damp=0.85, seed=seed)
+    v = filt(v, 900, "low")
+    v += osc(freq, seconds, "sine") * env_ad(seconds, 0.006, seconds * 0.35) * 0.55
+    return v / (np.max(np.abs(v)) + 1e-9)
+
+
+def wood_knock(freq: float, seconds: float = 0.18, seed: int = 6) -> np.ndarray:
+    """Wooden tap -- a spoon on a board, a loaf set down."""
+    t = t_axis(seconds)
+    y = np.sin(2 * np.pi * freq * t) * np.exp(-3 * t / (seconds * 0.16))
+    y += np.sin(2 * np.pi * freq * 2.4 * t) * np.exp(-3 * t / (seconds * 0.07)) * 0.35
+    click = bandpass(noise(0.006, seed=seed), 600, 4200) * env_ad(0.006, 0.0002, 0.002)
+    y[: len(click)] += click * 0.5
+    return y / (np.max(np.abs(y)) + 1e-9)
+
+
+def shaker(seconds: float = 0.06, seed: int = 7, tone: float = 1.0) -> np.ndarray:
+    y = bandpass(noise(seconds, seed=seed), 3000 * tone, 9500 * tone)
+    return y * env_ad(seconds, 0.0008, seconds * 0.22)
+
+
+def brush(seconds: float, seed: int = 8, peak_at: float = 0.7,
+          lo: float = 700, hi: float = 5200) -> np.ndarray:
+    """A brush swept across a drum head."""
+    y = bandpass(noise(seconds, seed=seed), lo, hi)
+    return y * env_swell(seconds, peak_at=peak_at, shape=1.5)
+
+
+def clap(seconds: float = 0.22, seed: int = 9) -> np.ndarray:
+    """Hands -- a few reflections, not one clean burst."""
+    out = silence(seconds)
+    rng = np.random.default_rng(seed)
+    for k, at in enumerate((0.0, 0.009, 0.017, 0.028)):
+        b = bandpass(noise(0.05, seed=seed + k), 900, 5200)
+        b *= env_ad(0.05, 0.0004, 0.014)
+        place(out, b, at + rng.uniform(0, 0.003), 1.0 - 0.18 * k)
+    tail = bandpass(noise(0.16, seed=seed + 40), 700, 3200) * env_ad(0.16, 0.004, 0.055)
+    place(out, tail, 0.02, 0.22)
+    return out / (np.max(np.abs(out)) + 1e-9)
+
+
+def flour_puff(seconds: float = 0.3, seed: int = 10) -> np.ndarray:
+    """Soft dry burst -- flour, dough, a cloth shaken out."""
+    y = noise(seconds, seed=seed)
+    y = filt_sweep(y, sweep(2200, 380, seconds), "low", order=2)
+    y = filt(y, 140, "high")
+    return y * env_ad(seconds, 0.006, seconds * 0.3)
+
+
+def crackle(seconds: float, seed: int = 11, density: float = 40.0,
+            lo: float = 2500, hi: float = 11000) -> np.ndarray:
+    """Crust cooling. Sparse tiny ticks, never a rhythm."""
+    out = silence(seconds)
+    rng = np.random.default_rng(seed)
+    at = 0.0
+    while at < seconds - 0.01:
+        d = 0.012
+        t = bandpass(noise(d, seed=int(rng.integers(1, 10**6))), lo, hi)
+        t *= env_ad(d, 0.0002, 0.0035)
+        place(out, t, at, rng.uniform(0.25, 1.0))
+        at += rng.exponential(1.0 / density)
+    return out / (np.max(np.abs(out)) + 1e-9)
+
+
+# --------------------------------------------------------------------------
 # space and glue
 # --------------------------------------------------------------------------
 def impulse_response(seconds: float = 2.6, decay: float = 1.1, damp: float = 5200.0,
