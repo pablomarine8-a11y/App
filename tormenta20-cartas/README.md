@@ -53,6 +53,7 @@ Espada longa;Arma marcial;50;1;1d8;x2;Lâmina reta de guarda cruzada.
 | `ativacao` | linha de perfil | ativacao, acao, ativar |
 | `descricao` | corpo do texto | descricao, texto, efeito, regra, desc |
 | `fonte` | rodapé, ao centro | fonte, livro, referencia, pagina |
+| `imagem` | arte no topo do painel | imagem, arte, img, image, ilustracao, figura, foto |
 | `icone` | glifo da faixa preta | icone, simbolo, emoji, glifo |
 | `cor` | moldura daquele item | cor, moldura, paleta, deck |
 
@@ -79,6 +80,24 @@ para o resto. Escolher uma cor fixa no seletor vale para todas as cartas, e a co
 O glifo da faixa preta é escolhido pelo nome e pelo tipo (espada, arco, escudo, poção, anel,
 mochila, tocha…). Para mandar outro, use a coluna `icone` — com o nome de um glifo ou com um
 emoji, que é desenhado no lugar.
+
+## Arte nas cartas
+
+Clique em **Artes** e selecione as imagens. Cada arquivo casa com o item de mesmo nome —
+`espada-curta.jpg` vai para *Espada curta*, `elmo-do-juramento.png` para *Elmo do juramento*
+(acento e maiúscula não importam). Havendo um único item na lista, a imagem escolhida vai direto
+para ele. É o caminho para baralhos inteiros: nomeie os arquivos como os itens e selecione todos
+de uma vez.
+
+A janela da arte fica no topo do pergaminho e **cede altura para o texto** quando a descrição é
+longa. Ela também segue a proporção da imagem: arte vertical ganha janela alta. Quando o formato
+é muito diferente do da janela, a arte aparece inteira sobre o fundo dela mesma (a cor é amostrada
+da própria imagem), em vez de ser decapitada por um corte.
+
+A coluna `imagem` também aceita a arte direto na lista, como `data:` URL. **Um caminho de arquivo
+comum (`arte/espada.jpg`) só funciona servindo a pasta por http** — abrindo por `file://` o
+navegador "suja" o canvas e bloqueia a exportação; a ferramenta avisa em vez de falhar calada.
+Para servir localmente: `npx http-server` na pasta e abra o endereço que ele mostrar.
 
 ## Formato do arquivo
 

@@ -23,6 +23,7 @@ const CAMPOS = [
   { chave:'cargas',      rotulo:'Cargas',        alias:['cargas','usos','doses','municao'] },
   { chave:'descricao',   rotulo:'Descrição',     alias:['descricao','texto','efeito','regra','description','desc','detalhes'] },
   { chave:'fonte',       rotulo:'Fonte',         alias:['fonte','livro','referencia','pagina','origem'] },
+  { chave:'imagem',      rotulo:'Arte',          alias:['imagem','arte','img','image','ilustracao','figura','foto'] },
   { chave:'icone',       rotulo:'Ícone',         alias:['icone','simbolo','emoji','glifo'] },
   { chave:'cor',         rotulo:'Cor da moldura',alias:['cor','moldura','paleta','color','deck'] },
 ];
@@ -419,6 +420,65 @@ function desenhaGlifo(ctx, nome, x, y, tam, cor){
   ctx.restore();
 }
 
+/* --------------------------------------------------------------- artes
+   As imagens precisam estar carregadas antes do desenho (o canvas e
+   sincrono), entao ficam guardadas aqui pela string de origem. */
+
+const ARTES = new Map();
+
+function carregaArte(src){
+  if (ARTES.has(src)) return Promise.resolve(ARTES.get(src));
+  return new Promise(res => {
+    const img = new Image();
+    if (!/^data:/.test(src)) img.crossOrigin = 'anonymous';
+    img.onload  = () => { ARTES.set(src, img); res(img); };
+    img.onerror = () => { ARTES.set(src, null); res(null); };
+    img.src = src;
+  });
+}
+
+async function preparaArtes(itens){
+  const fontes = [...new Set(itens.map(i => i.imagem).filter(Boolean))];
+  await Promise.all(fontes.map(carregaArte));
+  return { pedidas: fontes.length, prontas: fontes.filter(f => ARTES.get(f)).length };
+}
+
+/* Cor de fundo da janela: amostra o canto da arte, para que as sobras
+   somam com a ilustracao em vez de virar uma tarja cinza. */
+function corDaBorda(img){
+  try {
+    const c = document.createElement('canvas');
+    c.width = c.height = 1;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.drawImage(img, 0, 0, Math.max(1, img.naturalWidth >> 4), Math.max(1, img.naturalHeight >> 4), 0, 0, 1, 1);
+    const d = x.getImageData(0, 0, 1, 1).data;
+    return `rgb(${d[0]},${d[1]},${d[2]})`;
+  } catch (e){ return '#15100d'; }
+}
+
+function desenhaArte(ctx, img, x, y, l, a, esc){
+  ctx.save();
+  caminhoArredondado(ctx, x, y, l, a, esc * 0.018);
+  ctx.clip();
+  /* proporcoes parecidas: preenche cortando. Muito diferentes: mostra a arte
+     inteira sobre o fundo dela mesma, para nao decapitar o item. */
+  const rJanela = l / a, rArte = img.naturalWidth / img.naturalHeight;
+  const conter = Math.abs(rJanela - rArte) / Math.max(rJanela, rArte) > 0.15;
+  if (conter){ ctx.fillStyle = corDaBorda(img); ctx.fillRect(x, y, l, a); }
+  const k = conter ? Math.min(l / img.naturalWidth, a / img.naturalHeight)
+                   : Math.max(l / img.naturalWidth, a / img.naturalHeight);
+  const dl = img.naturalWidth * k, da = img.naturalHeight * k;
+  ctx.drawImage(img, x + (l - dl) / 2, y + (a - da) / 2, dl, da);
+  const g = ctx.createLinearGradient(0, y, 0, y + a);
+  g.addColorStop(0, 'rgba(0,0,0,.20)');
+  g.addColorStop(0.4, 'rgba(0,0,0,0)');
+  g.addColorStop(1, 'rgba(0,0,0,.24)');
+  ctx.fillStyle = g; ctx.fillRect(x, y, l, a);
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(42,32,20,.6)'; ctx.lineWidth = esc * 0.004;
+  caminhoArredondado(ctx, x, y, l, a, esc * 0.018); ctx.stroke();
+}
+
 /* ------------------------------------------------------------ moldura */
 
 function molduraEntalhada(ctx, L, A, pal, rnd){
@@ -654,24 +714,48 @@ function desenhaCarta(ctx, it, cfg){
 
   const paras = paragrafos(it.descricao);
   const entre = 1.3;
-  let tamTxt = 0, fluxo = [], altTexto = 0;
-  if (paras.length){
-    const orcamento = dispo - altSelos - altLinhas - altRegra;
-    for (tamTxt = Math.min(a * 0.026, 3.05); tamTxt >= a * 0.0155; tamTxt -= a * 0.0008){
-      fluxo = fluxoParagrafos(ctx, paras, larg, tamTxt, tamTxt * 0.05);
-      altTexto = fluxo.length * tamTxt * entre + (paras.length - 1) * tamTxt * 0.42;
-      if (altTexto <= orcamento) break;
+  const ajustaTexto = orcamento => {
+    if (!paras.length) return { tam: 0, fluxo: [], alt: 0, cabe: true };
+    let tam, fluxo, alt;
+    for (tam = Math.min(a * 0.026, 3.05); tam >= a * 0.0155; tam -= a * 0.0008){
+      fluxo = fluxoParagrafos(ctx, paras, larg, tam, tam * 0.05);
+      alt = fluxo.length * tam * entre + (paras.length - 1) * tam * 0.42;
+      if (alt <= orcamento) return { tam, fluxo, alt, cabe: true };
     }
+    return { tam, fluxo, alt, cabe: false };
+  };
+
+  /* com arte, a janela cede altura ate o texto caber */
+  const arte = it.imagem ? ARTES.get(it.imagem) : null;
+  const vaoArte = arte ? a * 0.014 : 0;
+  let altArte = 0, medida;
+  if (arte){
+    const larguraArte = painelL - p * 1.1;
+    const ideal = larguraArte * (arte.naturalHeight / arte.naturalWidth) / painelA;
+    const base = Math.min(0.55, Math.max(0.28, ideal));
+    for (const fr of [base, base * 0.88, base * 0.76, base * 0.64, 0.25]){
+      altArte = painelA * fr;
+      medida = ajustaTexto(dispo - altSelos - altLinhas - altRegra - altArte - vaoArte);
+      if (medida.cabe) break;
+    }
+  } else {
+    medida = ajustaTexto(dispo - altSelos - altLinhas - altRegra);
   }
+  const tamTxt = medida.tam, fluxo = medida.fluxo, altTexto = medida.alt;
 
   /* sobra vira respiro: o bloco fica opticamente centrado no pergaminho */
-  const folga = Math.max(0, dispo - (altSelos + altLinhas + altRegra + altTexto));
+  const folga = Math.max(0, dispo - (altArte + vaoArte + altSelos + altLinhas + altRegra + altTexto));
   let y = topo + folga * 0.10;
+
+  if (arte){
+    desenhaArte(ctx, arte, painelX + p * 0.55, y, painelL - p * 1.1, altArte, l);
+    y += altArte + vaoArte;
+  }
 
   /* a sobra vira marca d'agua: o glifo do item, esmaecido, ocupa o vazio */
   const fimConteudo = y + altSelos + altLinhas + altRegra + altTexto;
   const vaoLivre = linhaRodape - fimConteudo;
-  if (vaoLivre > painelL * 0.34 && !(it.icone && /[^ -\u024f]/.test(it.icone))){
+  if (!arte && vaoLivre > painelL * 0.34 && !(it.icone && /[^ -\u024f]/.test(it.icone))){
     const tamMarca = Math.min(painelL * 0.62, vaoLivre * 0.82);
     desenhaGlifo(ctx, glifoDoItem(it), painelX + painelL / 2,
                  fimConteudo + vaoLivre / 2, tamMarca, 'rgba(96,74,46,.13)');
@@ -876,7 +960,13 @@ const FORMATOS = {
 const formatoAtual = () => FORMATOS[($('#formato') || {}).value] || FORMATOS.png;
 const imagemBlob = (cv, f) => {
   const fmt = f || formatoAtual();
-  return new Promise(res => cv.toBlob(res, fmt.mime, fmt.q));
+  return new Promise((res, rej) => {
+    try { cv.toBlob(b => b ? res(b) : rej(new Error('O navegador não conseguiu gerar a imagem.')), fmt.mime, fmt.q); }
+    catch (e){
+      rej(new Error('A arte veio de um caminho de arquivo e o navegador bloqueia a exportação. ' +
+                    'Escolha as imagens pelo botão Artes, ou sirva esta pasta por http.'));
+    }
+  });
 };
 const pngBlob = cv => imagemBlob(cv, FORMATOS.png);
 const bytes = async blob => new Uint8Array(await blob.arrayBuffer());
@@ -981,6 +1071,11 @@ function abreLupa(i){
 async function exportaZip(){
   const lista = selecionadas();
   if (!lista.length) return aviso('Marque ao menos uma carta.', 'erro');
+  try { await exportaZipInterno(lista); }
+  catch (e){ progresso(1, 1); aviso(e.message || String(e), 'erro'); }
+}
+
+async function exportaZipInterno(lista){
   const cfg = cfgAtual(), dpi = parseInt($('#dpi').value, 10), fmt = formatoAtual();
   const arquivos = [];
   for (let k = 0; k < lista.length; k++){
@@ -1054,6 +1149,11 @@ async function montaFolhas(){
 }
 
 async function baixaFolhas(){
+  try { await baixaFolhasInterno(); }
+  catch (e){ progresso(1, 1); aviso(e.message || String(e), 'erro'); }
+}
+
+async function baixaFolhasInterno(){
   const folhas = await montaFolhas();
   if (!folhas) return;
   const fmt = formatoAtual();
@@ -1080,6 +1180,11 @@ async function imprime(){
 }
 
 async function baixaVerso(){
+  try { await baixaVersoInterno(); }
+  catch (e){ aviso(e.message || String(e), 'erro'); }
+}
+
+async function baixaVersoInterno(){
   const cfg = cfgAtual();
   const dpi = parseInt($('#dpi').value, 10);
   const fmt = formatoAtual();
@@ -1118,18 +1223,45 @@ function atualizaInfoFolha(){
     `Folha A4: ${porFolha} carta${porFolha > 1 ? 's' : ''} por página (${cols}×${linhas}, margem ${m} mm).${extra}`;
 }
 
-function gerar(){
+async function gerar(){
   try {
     const brutos = leLista($('#dados').value);
     estado.itens = brutos.map(montaItem);
     estado.fora = new Set();
     if (!estado.itens.length) return aviso('Nenhum item encontrado na lista.', 'erro');
     const q = estado.itens.length;
-    aviso(q > 1 ? `${q} itens lidos.` : '1 item lido.', 'ok');
-    desenhaGaleria();
+    const artes = await preparaArtes(estado.itens);
+    const nota = artes.pedidas
+      ? ` · ${artes.prontas} de ${artes.pedidas} arte${artes.pedidas > 1 ? 's' : ''} carregada${artes.prontas === 1 ? '' : 's'}`
+      : '';
+    aviso((q > 1 ? `${q} itens lidos` : '1 item lido') + nota + '.', artes.pedidas && !artes.prontas ? 'erro' : 'ok');
+    await desenhaGaleria();
   } catch (e){
     aviso(e.message || String(e), 'erro');
   }
+}
+
+/* Casa os arquivos de imagem com os itens pelo nome, e desenha de novo. */
+async function recebeArtes(arquivos){
+  if (!estado.itens.length) return aviso('Gere as cartas antes de escolher as artes.', 'erro');
+  let casadas = 0;
+  const sobrando = [];
+  for (const f of arquivos){
+    const dados = await new Promise(res => {
+      const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(f);
+    });
+    const base = slug(f.name.replace(/\.[^.]+$/, ''));
+    let alvo = estado.itens.find(it => slug(it.nome) === base);
+    if (!alvo && arquivos.length === 1 && estado.itens.length === 1) alvo = estado.itens[0];
+    if (!alvo){ sobrando.push(f.name); continue; }
+    alvo.imagem = dados;
+    await carregaArte(dados);
+    casadas++;
+  }
+  await desenhaGaleria();
+  aviso(sobrando.length
+    ? `${casadas} arte(s) aplicada(s). Sem item de mesmo nome: ${sobrando.join(', ')}.`
+    : `${casadas} arte(s) aplicada(s).`, sobrando.length ? 'erro' : 'ok');
 }
 
 function liga(){
@@ -1146,6 +1278,11 @@ function liga(){
   $('#btn-limpar').addEventListener('click', () => {
     $('#dados').value = ''; estado.itens = []; estado.fora = new Set();
     $('#grade').innerHTML = ''; aviso(''); atualizaContagem();
+  });
+  $('#artes').addEventListener('change', ev => {
+    const fs = [...ev.target.files];
+    ev.target.value = '';
+    if (fs.length) recebeArtes(fs);
   });
   $('#arquivo').addEventListener('change', ev => {
     const f = ev.target.files[0];
@@ -1181,8 +1318,10 @@ function liga(){
   $('#lupa-baixar').addEventListener('click', async () => {
     const it = estado.itens[estado.atual];
     if (!it) return;
-    const fmt = formatoAtual();
-    baixa(await imagemBlob(novaCarta(it, cfgAtual(), parseInt($('#dpi').value, 10)), fmt), slug(it.nome) + '.' + fmt.ext);
+    try {
+      const fmt = formatoAtual();
+      baixa(await imagemBlob(novaCarta(it, cfgAtual(), parseInt($('#dpi').value, 10)), fmt), slug(it.nome) + '.' + fmt.ext);
+    } catch (e){ aviso(e.message || String(e), 'erro'); }
   });
 }
 

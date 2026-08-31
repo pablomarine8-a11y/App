@@ -25,6 +25,7 @@ Espada longa;Arma marcial;50;1;1d8;19/x2;Lâmina de guarda reta, boa para duelos
       <button id="btn-gerar" class="primario">Gerar cartas</button>
       <button id="btn-exemplo" class="fantasma">Carregar exemplo</button>
       <label class="fantasma arquivo">Abrir arquivo<input id="arquivo" type="file" accept=".csv,.tsv,.json,.txt" hidden /></label>
+      <label class="fantasma arquivo">Artes<input id="artes" type="file" accept="image/*" multiple hidden /></label>
       <button id="btn-limpar" class="fantasma">Limpar</button>
     </div>
     <p id="status" class="status" role="status"></p>
@@ -90,6 +91,9 @@ Espada longa;Arma marcial;50;1;1d8;19/x2;Lâmina de guarda reta, boa para duelos
         <input id="campanha" type="text" placeholder="Ex.: Crônicas de Arton" maxlength="40" />
       </label>
     </div>
+    <p class="nota"><strong>Arte:</strong> clique em <em>Artes</em> e escolha as imagens — cada arquivo casa com
+    o item de mesmo nome (<code>espada-curta.jpg</code> → <em>Espada curta</em>). Com um item só na lista, a
+    imagem escolhida vai direto para ele.</p>
     <p class="nota">A coluna <code>cor</code> troca a moldura item a item (ex.: <code>arcano</code> para itens
     mágicos, <code>ambar</code> para relíquias).</p>
     <p id="info-folha" class="nota"></p>
