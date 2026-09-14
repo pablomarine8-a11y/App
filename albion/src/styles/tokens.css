@@ -1,0 +1,41 @@
+:root {
+  /* superfícies */
+  --bg: #080a0e;
+  --bg-elev: #0e1117;
+  --surface: #12161f;
+  --surface-2: #171c27;
+  --surface-3: #1e2431;
+  --line: #242b39;
+  --line-soft: #1b202b;
+
+  /* texto */
+  --text: #e9e7e2;
+  --text-dim: #a7adba;
+  --text-mute: #6f7684;
+
+  /* marca */
+  --gold: #d9a441;
+  --gold-lite: #f0c775;
+  --gold-deep: #a9761f;
+  --gold-glow: rgba(217, 164, 65, 0.14);
+
+  /* semântica */
+  --up: #45cf8b;
+  --up-soft: rgba(69, 207, 139, 0.12);
+  --down: #ef6b62;
+  --down-soft: rgba(239, 107, 98, 0.12);
+  --warn: #e8b04b;
+  --info: #6da5ef;
+
+  /* forma */
+  --r-sm: 6px;
+  --r: 10px;
+  --r-lg: 16px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 24px -12px rgba(0, 0, 0, 0.8);
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* tipografia */
+  --font-display: 'Cinzel', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Roboto Mono', Menlo, monospace;
+}
